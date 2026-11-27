@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>선생님 화면 – Building houses with BOHYEON TEACHER💕</title>
+<style>
+  :root{ --bg:#f6f3ea; --card:#fffdf7; --ink:#2f3a2f; --muted:#7a8277; --line:#e4dfcf;
+    --green:#3f8f5a; --green-soft:#e3f2e6; --red:#d0544b; --red-soft:#fbe6e3; --gold:#e0a526; --pink:#c2185b; }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+  button{font-family:inherit; cursor:pointer}
+  .hidden{display:none !important}
+  header{padding:22px 28px 10px; display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap}
+  header h1{margin:0; font-size:26px}
+  header .sub{color:var(--muted); font-weight:700}
+  .bar{display:flex; gap:10px; flex-wrap:wrap; padding:8px 28px 4px; align-items:center}
+  .btn{border:none; border-radius:14px; padding:12px 18px; font-size:17px; font-weight:800}
+  .btn-main{background:var(--green); color:#fff; box-shadow:0 4px 0 #2d6e43}
+  .btn-main:active{transform:translateY(3px); box-shadow:0 1px 0 #2d6e43}
+  .btn-ghost{background:#fff; border:2px solid var(--line); color:var(--ink)}
+  .btn-ghost.on{border-color:var(--gold); background:#fff7d6}
+  .status{color:var(--muted); font-weight:700; font-size:15px}
+  main{padding:10px 28px 40px; max-width:1200px}
+  .chips{display:flex; gap:12px; flex-wrap:wrap; margin:10px 0 18px}
+  .chip{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 18px; font-size:16px; font-weight:700}
+  .chip b{font-size:26px; color:var(--green); margin-left:6px}
+  h2{font-size:22px; margin:18px 0 12px}
+  .q{background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px 22px; margin-bottom:14px; box-shadow:0 4px 14px rgba(60,70,40,.05); position:relative}
+  .q .top{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .q:not(.focus) .top{padding-right:110px}
+  .rank{width:42px; height:42px; border-radius:50%; background:var(--red); color:#fff; font-weight:900; font-size:20px; display:flex; align-items:center; justify-content:center; flex:none}
+  .q:nth-child(n+4) .rank{background:#e9a09a}
+  .tag{font-size:13px; font-weight:800; padding:4px 10px; border-radius:999px; background:#ecebff; color:#4b4bb0}
+  .tag.lv{background:#fff3cf; color:#9a6a00}
+  .wrongnum{margin-left:auto; font-weight:900; font-size:18px; color:var(--red)}
+  .meter{height:12px; background:#efe9d7; border-radius:999px; overflow:hidden; margin:12px 0}
+  .meter > div{height:100%; background:linear-gradient(90deg,#f08b80,var(--red)); border-radius:999px}
+  .qtext{white-space:pre-line; font-size:22px; line-height:1.6; font-weight:700; margin:6px 0 12px}
+  .picks{display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-weight:700; color:var(--muted); font-size:15px}
+  .pick{background:var(--red-soft); color:#9b2f27; border-radius:12px; padding:6px 12px; font-size:17px; font-weight:800}
+  .pick small{font-weight:700; opacity:.75; margin-left:4px}
+  .reveal{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap}
+  .reveal button{font-size:15px; padding:8px 14px}
+  .answer{background:var(--green-soft); color:#235d36; border-radius:12px; padding:10px 14px; font-size:19px; font-weight:800; margin-top:10px}
+  .exp{background:#f4f1e6; border-radius:12px; padding:10px 14px; font-size:17px; line-height:1.6; margin-top:8px}
+  .zoom{position:absolute; top:16px; right:16px}
+  .q.focus{position:fixed; inset:20px; z-index:20; overflow:auto; padding:40px 56px; margin:0}
+  .q.focus .qtext{font-size:36px}
+  .q.focus .pick{font-size:26px}
+  .q.focus .answer{font-size:30px}
+  .q.focus .exp{font-size:24px}
+  .q.focus .zoom{top:24px; right:24px}
+  .q.focus .wrongnum{margin-right:120px; font-size:24px}
+  .dim{position:fixed; inset:0; background:rgba(30,35,28,.6); z-index:10}
+  .empty{background:var(--card); border:2px dashed var(--line); border-radius:20px; padding:40px; text-align:center; color:var(--muted); font-size:18px; font-weight:700; line-height:1.7}
+  .rank-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px}
+  .r{background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 14px; display:flex; gap:10px; align-items:center; font-size:17px; font-weight:700}
+  .r.goal{border:2px solid var(--gold); background:#fffbe6}
+  .r .nm{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .r .h{font-weight:900}
+  .candy{font-size:14px; color:var(--pink); font-weight:800}
+</style>
+</head>
+<body>
+<header>
+  <h1>📊 선생님 화면</h1>
+  <span class="sub">Building houses with BOHYEON TEACHER💕</span>
+</header>
+
+<div class="bar">
+  <button class="btn btn-main" id="startBtn">▶ 게임 시작</button>
+  <button class="btn btn-main" id="resultBtn" style="background:#5b7fd6; box-shadow:0 4px 0 #3f5fae">📊 결과 보기</button>
+  <button class="btn btn-ghost" id="rankBtn">🏡 집 짓기 순위</button>
+  <button class="btn btn-ghost" id="demoBtn">예시 화면</button>
+  <span class="status" id="status"></span>
+</div>
+
+<main>
+  <div id="summary" class="chips hidden"></div>
+  <section id="rankSec" class="hidden">
+    <h2>🏡 집 짓기 순위 <span class="candy" id="candyNote"></span></h2>
+    <div class="rank-list" id="rankList"></div>
+  </section>
+  <section>
+    <h2 id="qTitle" class="hidden">❗ 우리 반이 가장 많이 틀린 문제</h2>
+    <div id="qList">
+      <div class="empty">
+        ① 게임을 시작할 때 <b>▶ 게임 시작</b>을 눌러 주세요. (그때부터 푼 문제만 모아요)<br>
+        ② 시간이 끝나면 <b>📊 결과 보기</b>를 누르면 가장 많이 틀린 문제가 나와요.<br>
+        <span style="font-size:15px">처음이라면 <b>예시 화면</b>으로 어떻게 보이는지 미리 확인할 수 있어요.</span>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="dim hidden" id="dim"></div>
+
+<script>
+/* ★ 게임 파일과 같은 Apps Script 웹 앱 주소를 넣어 주세요 ★ */
+const CONFIG = {
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxz_ufdDdLkoM1jj9Nm-drpTPmMSU1VC3zH_7SqYYMhlXYcV2htTJtYwdr9H-HeSLY_Og/exec',
+  HOUSE_GOAL: 3,   // 이 개수 이상 지은 학생은 순위에서 강조돼요
+  SHOW_TOP: 5      // 보여줄 문제 수
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const START_KEY = 'bohyeonTeacher_start';
+let startAt = 0;
+try{ startAt = Number(localStorage.getItem(START_KEY)) || 0; }catch(e){}
+let lastData = null;
+
+function fmtTime(ms){ const d = new Date(ms); return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0'); }
+function todayStart(){ const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+function showStatus(){
+  const st = $('status');
+  if(startAt && startAt >= todayStart()) st.textContent = `⏱ ${fmtTime(startAt)}부터 푼 문제를 모아요`;
+  else st.textContent = '아직 게임 시작을 누르지 않았어요 (오늘 기록 전체를 모아요)';
+}
+showStatus();
+
+$('startBtn').addEventListener('click', () => {
+  startAt = Date.now();
+  try{ localStorage.setItem(START_KEY, startAt); }catch(e){}
+  showStatus();
+  $('startBtn').textContent = '▶ 게임 시작 (다시 누르면 지금부터)';
+});
+
+$('resultBtn').addEventListener('click', async () => {
+  if(!CONFIG.SCRIPT_URL){
+    $('qList').innerHTML = '<div class="empty">아직 Apps Script 주소가 없어요.<br>이 파일 아래쪽 <b>CONFIG.SCRIPT_URL</b>에 게임 파일과 같은 주소를 넣어 주세요.<br><span style="font-size:15px">지금은 <b>예시 화면</b>으로 미리 볼 수 있어요.</span></div>';
+    return;
+  }
+  $('status').textContent = '결과를 불러오는 중…';
+  const since = (startAt && startAt >= todayStart()) ? startAt : todayStart();
+  try{
+    const r = await fetch(CONFIG.SCRIPT_URL + (CONFIG.SCRIPT_URL.includes('?')?'&':'?') + 'action=stats&since=' + since + '&t=' + Date.now());
+    const data = await r.json();
+    render(data);
+    showStatus();
+  }catch(e){
+    $('status').textContent = '⚠ 결과를 불러오지 못했어요. 주소와 배포 설정(모든 사용자)을 확인해 주세요.';
+  }
+});
+
+$('rankBtn').addEventListener('click', () => {
+  const sec = $('rankSec'); const on = sec.classList.toggle('hidden') === false;
+  $('rankBtn').classList.toggle('on', on);
+});
+
+function render(data){
+  lastData = data;
+  const sum = $('summary');
+  const rate = data.answers ? Math.round(data.correct / data.answers * 100) : 0;
+  sum.innerHTML = `<div class="chip">참여 학생<b>${esc(data.students)}명</b></div>` +
+                  `<div class="chip">푼 문제<b>${esc(data.answers)}개</b></div>` +
+                  `<div class="chip">반 전체 정답률<b>${rate}%</b></div>`;
+  sum.classList.remove('hidden');
+
+  // 순위
+  const goalN = (data.ranking||[]).filter(p => p.houses >= CONFIG.HOUSE_GOAL).length;
+  $('candyNote').textContent = goalN ? `🍬 ${CONFIG.HOUSE_GOAL}채 이상: ${goalN}명` : '';
+  $('rankList').innerHTML = (data.ranking||[]).length ? data.ranking.map((p,i) =>
+    `<div class="r${p.houses >= CONFIG.HOUSE_GOAL ? ' goal' : ''}"><span>${['🥇','🥈','🥉'][i] || (i+1)}</span>` +
+    `<span class="nm">${esc(p.name)}</span><span class="h">🏡 ${esc(p.houses)}채</span></div>`).join('')
+    : '<div class="status">아직 기록이 없어요.</div>';
+
+  // 많이 틀린 문제
+  const qs = (data.questions||[]).slice(0, CONFIG.SHOW_TOP);
+  $('qTitle').classList.toggle('hidden', !qs.length);
+  const box = $('qList');
+  if(!qs.length){ box.innerHTML = '<div class="empty">틀린 문제가 아직 없어요. 👏</div>'; return; }
+  box.innerHTML = '';
+  qs.forEach((q, i) => {
+    const pct = q.students ? Math.round(q.wrongStudents / q.students * 100) : 0;
+    const picks = Object.entries(q.choices || {}).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    const el = document.createElement('div');
+    el.className = 'q';
+    el.innerHTML =
+      `<button class="btn btn-ghost zoom">🔍 크게</button>` +
+      `<div class="top"><div class="rank">${i+1}</div><span class="tag">${esc(q.topic)}</span><span class="tag lv">${esc(q.level)}</span>` +
+      `<span class="wrongnum">${esc(q.wrongStudents)}명 틀림 <span style="color:var(--muted);font-size:15px">/ ${esc(q.students)}명 중</span></span></div>` +
+      `<div class="meter"><div style="width:${pct}%"></div></div>` +
+      `<div class="qtext">${esc(q.question)}</div>` +
+      `<div class="picks">많이 고른 오답 ${picks.map(([t,n]) => `<span class="pick">${esc(t)}<small>${n}명</small></span>`).join('')}</div>` +
+      `<div class="reveal"><button class="btn btn-ghost show-a">✅ 정답 보기</button><button class="btn btn-ghost show-e">💡 해설 보기</button></div>` +
+      `<div class="answer hidden">정답: ${esc(q.answer)}</div>` +
+      `<div class="exp hidden">💡 ${esc(q.exp)}</div>`;
+    el.querySelector('.show-a').onclick = () => el.querySelector('.answer').classList.toggle('hidden');
+    el.querySelector('.show-e').onclick = () => el.querySelector('.exp').classList.toggle('hidden');
+    el.querySelector('.zoom').onclick = () => {
+      const on = el.classList.toggle('focus');
+      $('dim').classList.toggle('hidden', !on);
+      el.querySelector('.zoom').textContent = on ? '✕ 닫기' : '🔍 크게';
+    };
+    box.appendChild(el);
+  });
+}
+$('dim').addEventListener('click', () => {
+  document.querySelectorAll('.q.focus').forEach(el => { el.classList.remove('focus'); el.querySelector('.zoom').textContent = '🔍 크게'; });
+  $('dim').classList.add('hidden');
+});
+
+$('demoBtn').addEventListener('click', () => {
+  render({students:27, answers:1384, correct:1052, ranking:[
+      {name:'12김하늘',houses:4},{name:'3박서연',houses:3},{name:'21이도윤',houses:3},{name:'7최유나',houses:2},{name:'15정민준',houses:2},{name:'9한지우',houses:1}],
+    questions:[
+      {topic:'접속사 when',level:'3단계',students:22,wrongStudents:13,question:'빈칸에 알맞은 것은?\nWhen you ______ to Seoul next week, call me.',answer:'come',exp:'next week(미래)지만 when절이므로 현재시제 come',choices:{'will come':11,'came':2}},
+      {topic:'to부정사',level:'3단계',students:24,wrongStudents:11,question:'밑줄 친 to부정사의 뜻으로 알맞은 것은?\nWe plan to visit Jeju.',answer:'~하는 것 (명사적 용법)',exp:'plan의 목적어 → 제주를 방문하는 것을 계획한다 (명사적)',choices:{'~하기 위해 (목적)':10,'~할 때':1}},
+      {topic:'to부정사',level:'4단계',students:15,wrongStudents:8,question:'밑줄 친 부분을 바르게 고친 것은?\nI decided to not go there.',answer:'not to go',exp:'not의 위치는 to 앞 → decided not to go',choices:{'not go to':5,'to go not':3}},
+      {topic:'접속사 when',level:'4단계',students:14,wrongStudents:6,question:'밑줄 친 when의 쓰임이 나머지 셋과 다른 것은?',answer:'When is the last bus?',exp:'②만 의문사(언제), 나머지는 접속사(~할 때)',choices:{'I feel happy when I sing.':4,'He was reading when I came in.':2}},
+      {topic:'접속사 when',level:'2단계',students:26,wrongStudents:6,question:'빈칸에 알맞은 것은?\nWe will go out when the rain ______.',answer:'stops',exp:'when절에서는 미래의 일도 현재시제로! → stops',choices:{'will stop':6}}
+    ]});
+  $('status').textContent = '※ 예시 데이터예요 (실제 결과 아님)';
+});
+</script>
+</body>
+</html>
