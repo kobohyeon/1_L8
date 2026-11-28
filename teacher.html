@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>선생님 화면 – Building houses with BOHYEON TEACHER💕</title>
+<title>함께 확인해봐요 – Building houses with BOHYEON TEACHER💕</title>
 <style>
   :root{ --bg:#f6f3ea; --card:#fffdf7; --ink:#2f3a2f; --muted:#7a8277; --line:#e4dfcf;
     --green:#3f8f5a; --green-soft:#e3f2e6; --red:#d0544b; --red-soft:#fbe6e3; --gold:#e0a526; --pink:#c2185b; }
@@ -20,6 +20,7 @@
   .btn-main:active{transform:translateY(3px); box-shadow:0 1px 0 #2d6e43}
   .btn-ghost{background:#fff; border:2px solid var(--line); color:var(--ink)}
   .btn-ghost.on{border-color:var(--gold); background:#fff7d6}
+  .tab.on{border-color:#5b7fd6; background:#e9efff; color:#2f4fa8}
   .status{color:var(--muted); font-weight:700; font-size:15px}
   main{padding:10px 28px 40px; max-width:1200px}
   .chips{display:flex; gap:12px; flex-wrap:wrap; margin:10px 0 18px}
@@ -64,15 +65,15 @@
 </head>
 <body>
 <header>
-  <h1>📊 선생님 화면</h1>
+  <h1>📊 함께 확인해봐요</h1>
   <span class="sub">Building houses with BOHYEON TEACHER💕</span>
 </header>
 
 <div class="bar">
   <button class="btn btn-main" id="startBtn">▶ 게임 시작</button>
-  <button class="btn btn-main" id="resultBtn" style="background:#5b7fd6; box-shadow:0 4px 0 #3f5fae">📊 결과 보기</button>
-  <button class="btn btn-ghost" id="rankBtn">🏡 집 짓기 순위</button>
-  <button class="btn btn-ghost" id="demoBtn">예시 화면</button>
+  <button class="btn btn-ghost tab" id="resultBtn">📊 많이 틀린 문제</button>
+  <button class="btn btn-ghost tab" id="rankBtn">🏡 집 짓기 순위</button>
+  <button class="btn btn-ghost hidden" id="autoBtn" style="font-size:14px; padding:10px 14px">⏸ 자동 새로고침 끄기</button>
   <span class="status" id="status"></span>
 </div>
 
@@ -82,13 +83,12 @@
     <h2>🏡 집 짓기 순위 <span class="candy" id="candyNote"></span></h2>
     <div class="rank-list" id="rankList"></div>
   </section>
-  <section>
+  <section id="qSec">
     <h2 id="qTitle" class="hidden">❗ 우리 반이 가장 많이 틀린 문제</h2>
     <div id="qList">
       <div class="empty">
         ① 게임을 시작할 때 <b>▶ 게임 시작</b>을 눌러 주세요. (그때부터 푼 문제만 모아요)<br>
-        ② 시간이 끝나면 <b>📊 결과 보기</b>를 누르면 가장 많이 틀린 문제가 나와요.<br>
-        <span style="font-size:15px">처음이라면 <b>예시 화면</b>으로 어떻게 보이는지 미리 확인할 수 있어요.</span>
+        ② <b>📊 많이 틀린 문제</b> 또는 <b>🏡 집 짓기 순위</b>를 누르면 결과가 나오고, 그 뒤로는 10초마다 저절로 새로 고쳐져요.
       </div>
     </div>
   </section>
@@ -126,27 +126,51 @@ $('startBtn').addEventListener('click', () => {
   $('startBtn').textContent = '▶ 게임 시작 (다시 누르면 지금부터)';
 });
 
-$('resultBtn').addEventListener('click', async () => {
+let view = 'result', timer = null, loading = false;
+const revealA = new Set(), revealE = new Set(); let focusId = null;
+const REFRESH_SEC = 10;
+
+function setView(v){
+  view = v;
+  $('resultBtn').classList.toggle('on', v === 'result');
+  $('rankBtn').classList.toggle('on', v === 'rank');
+  $('qSec').classList.toggle('hidden', v !== 'result');
+  $('rankSec').classList.toggle('hidden', v !== 'rank');
+}
+async function load(){
   if(!CONFIG.SCRIPT_URL){
-    $('qList').innerHTML = '<div class="empty">아직 Apps Script 주소가 없어요.<br>이 파일 아래쪽 <b>CONFIG.SCRIPT_URL</b>에 게임 파일과 같은 주소를 넣어 주세요.<br><span style="font-size:15px">지금은 <b>예시 화면</b>으로 미리 볼 수 있어요.</span></div>';
+    $('qList').innerHTML = '<div class="empty">아직 Apps Script 주소가 없어요.<br>이 파일 아래쪽 <b>CONFIG.SCRIPT_URL</b>에 게임 파일과 같은 주소를 넣어 주세요.</div>';
     return;
   }
-  $('status').textContent = '결과를 불러오는 중…';
+  if(loading) return;
+  loading = true;
   const since = (startAt && startAt >= todayStart()) ? startAt : todayStart();
   try{
     const r = await fetch(CONFIG.SCRIPT_URL + (CONFIG.SCRIPT_URL.includes('?')?'&':'?') + 'action=stats&since=' + since + '&t=' + Date.now());
     const data = await r.json();
     render(data);
-    showStatus();
+    const now = new Date();
+    $('status').textContent = (timer ? `🔄 ${REFRESH_SEC}초마다 자동 새로고침 · ` : '') +
+      `마지막 업데이트 ${fmtTime(now.getTime())}:${String(now.getSeconds()).padStart(2,'0')}` +
+      ((startAt && startAt >= todayStart()) ? ` · ${fmtTime(startAt)}부터 푼 문제` : ' · 오늘 푼 문제 전체');
   }catch(e){
     $('status').textContent = '⚠ 결과를 불러오지 못했어요. 주소와 배포 설정(모든 사용자)을 확인해 주세요.';
-  }
-});
-
-$('rankBtn').addEventListener('click', () => {
-  const sec = $('rankSec'); const on = sec.classList.toggle('hidden') === false;
-  $('rankBtn').classList.toggle('on', on);
-});
+  }finally{ loading = false; }
+}
+function startAuto(){
+  if(timer || !CONFIG.SCRIPT_URL) return;
+  timer = setInterval(load, REFRESH_SEC * 1000);
+  $('autoBtn').classList.remove('hidden');
+  $('autoBtn').textContent = '⏸ 자동 새로고침 끄기';
+}
+function stopAuto(){
+  clearInterval(timer); timer = null;
+  $('autoBtn').textContent = '▶ 자동 새로고침 켜기';
+}
+$('autoBtn').addEventListener('click', () => { if(timer){ stopAuto(); } else { startAuto(); load(); } });
+$('resultBtn').addEventListener('click', () => { setView('result'); load(); startAuto(); });
+$('rankBtn').addEventListener('click', () => { setView('rank'); load(); startAuto(); });
+setView('result');
 
 function render(data){
   lastData = data;
@@ -169,13 +193,13 @@ function render(data){
   const qs = (data.questions||[]).slice(0, CONFIG.SHOW_TOP);
   $('qTitle').classList.toggle('hidden', !qs.length);
   const box = $('qList');
-  if(!qs.length){ box.innerHTML = '<div class="empty">틀린 문제가 아직 없어요. 👏</div>'; return; }
+  if(!qs.length){ focusId = null; $('dim').classList.add('hidden'); box.innerHTML = '<div class="empty">틀린 문제가 아직 없어요. 👏</div>'; return; }
   box.innerHTML = '';
   qs.forEach((q, i) => {
     const pct = q.students ? Math.round(q.wrongStudents / q.students * 100) : 0;
     const picks = Object.entries(q.choices || {}).sort((a,b)=>b[1]-a[1]).slice(0,3);
     const el = document.createElement('div');
-    el.className = 'q';
+    el.className = 'q' + (focusId === q.id ? ' focus' : '');
     el.innerHTML =
       `<button class="btn btn-ghost zoom">🔍 크게</button>` +
       `<div class="top"><div class="rank">${i+1}</div><span class="tag">${esc(q.topic)}</span><span class="tag lv">${esc(q.level)}</span>` +
@@ -184,12 +208,14 @@ function render(data){
       `<div class="qtext">${esc(q.question)}</div>` +
       `<div class="picks">많이 고른 오답 ${picks.map(([t,n]) => `<span class="pick">${esc(t)}<small>${n}명</small></span>`).join('')}</div>` +
       `<div class="reveal"><button class="btn btn-ghost show-a">✅ 정답 보기</button><button class="btn btn-ghost show-e">💡 해설 보기</button></div>` +
-      `<div class="answer hidden">정답: ${esc(q.answer)}</div>` +
-      `<div class="exp hidden">💡 ${esc(q.exp)}</div>`;
-    el.querySelector('.show-a').onclick = () => el.querySelector('.answer').classList.toggle('hidden');
-    el.querySelector('.show-e').onclick = () => el.querySelector('.exp').classList.toggle('hidden');
+      `<div class="answer${revealA.has(q.id) ? '' : ' hidden'}">정답: ${esc(q.answer)}</div>` +
+      `<div class="exp${revealE.has(q.id) ? '' : ' hidden'}">💡 ${esc(q.exp)}</div>`;
+    if(focusId === q.id) el.querySelector('.zoom').textContent = '✕ 닫기';
+    el.querySelector('.show-a').onclick = () => { const h = el.querySelector('.answer').classList.toggle('hidden'); h ? revealA.delete(q.id) : revealA.add(q.id); };
+    el.querySelector('.show-e').onclick = () => { const h = el.querySelector('.exp').classList.toggle('hidden'); h ? revealE.delete(q.id) : revealE.add(q.id); };
     el.querySelector('.zoom').onclick = () => {
       const on = el.classList.toggle('focus');
+      focusId = on ? q.id : null;
       $('dim').classList.toggle('hidden', !on);
       el.querySelector('.zoom').textContent = on ? '✕ 닫기' : '🔍 크게';
     };
@@ -197,22 +223,11 @@ function render(data){
   });
 }
 $('dim').addEventListener('click', () => {
+  focusId = null;
   document.querySelectorAll('.q.focus').forEach(el => { el.classList.remove('focus'); el.querySelector('.zoom').textContent = '🔍 크게'; });
   $('dim').classList.add('hidden');
 });
 
-$('demoBtn').addEventListener('click', () => {
-  render({students:27, answers:1384, correct:1052, ranking:[
-      {name:'12김하늘',houses:4},{name:'3박서연',houses:3},{name:'21이도윤',houses:3},{name:'7최유나',houses:2},{name:'15정민준',houses:2},{name:'9한지우',houses:1}],
-    questions:[
-      {topic:'접속사 when',level:'3단계',students:22,wrongStudents:13,question:'빈칸에 알맞은 것은?\nWhen you ______ to Seoul next week, call me.',answer:'come',exp:'next week(미래)지만 when절이므로 현재시제 come',choices:{'will come':11,'came':2}},
-      {topic:'to부정사',level:'3단계',students:24,wrongStudents:11,question:'밑줄 친 to부정사의 뜻으로 알맞은 것은?\nWe plan to visit Jeju.',answer:'~하는 것 (명사적 용법)',exp:'plan의 목적어 → 제주를 방문하는 것을 계획한다 (명사적)',choices:{'~하기 위해 (목적)':10,'~할 때':1}},
-      {topic:'to부정사',level:'4단계',students:15,wrongStudents:8,question:'밑줄 친 부분을 바르게 고친 것은?\nI decided to not go there.',answer:'not to go',exp:'not의 위치는 to 앞 → decided not to go',choices:{'not go to':5,'to go not':3}},
-      {topic:'접속사 when',level:'4단계',students:14,wrongStudents:6,question:'밑줄 친 when의 쓰임이 나머지 셋과 다른 것은?',answer:'When is the last bus?',exp:'②만 의문사(언제), 나머지는 접속사(~할 때)',choices:{'I feel happy when I sing.':4,'He was reading when I came in.':2}},
-      {topic:'접속사 when',level:'2단계',students:26,wrongStudents:6,question:'빈칸에 알맞은 것은?\nWe will go out when the rain ______.',answer:'stops',exp:'when절에서는 미래의 일도 현재시제로! → stops',choices:{'will stop':6}}
-    ]});
-  $('status').textContent = '※ 예시 데이터예요 (실제 결과 아님)';
-});
 </script>
 </body>
 </html>

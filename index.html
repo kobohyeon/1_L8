@@ -74,7 +74,7 @@
   .tag.l3{background:#fff3cf; color:#9a6a00}
   .tag.l4{background:#ffe7d1; color:#b25a10}
   .tag.l5{background:#ffe1dc; color:#b4392c}
-  .korean{font-size:14px; color:#5a6a5a; background:#f1f5ec; border-radius:10px; padding:8px 12px; margin-bottom:10px}
+  .korean{font-size:19px; font-weight:800; color:#24402c; background:#e6f3e2; border-left:5px solid var(--green); border-radius:10px; padding:12px 14px; margin-bottom:12px; line-height:1.5}
   .qtext{font-size:17px; font-weight:700; line-height:1.5; margin-bottom:10px}
   .sentence{font-size:19px; line-height:1.7; background:#fff; border:2px dashed var(--line); border-radius:14px; padding:14px 16px; margin-bottom:14px; font-family:Georgia,"Times New Roman","Apple SD Gothic Neo",serif}
   .sentence u{text-decoration-color:var(--accent); text-decoration-thickness:2px; text-underline-offset:4px; font-weight:700}
@@ -715,7 +715,7 @@ function stripHtml(h, keepLines){ const d=document.createElement('div'); d.inner
 /* ---------- 오답 잠금 ---------- */
 function showLock(q, oi, done){
   const lock = $('lock');
-  $('lockQ').innerHTML = (q.k? '💬 '+esc(q.k)+'<br>':'') + q.q;
+  $('lockQ').innerHTML = (q.k? `<div class="korean">💬 ${esc(q.k)}</div>`:'') + q.q;
   const ls = $('lockSentence');
   if(q.s){ ls.innerHTML = q.s; ls.classList.remove('hidden'); } else ls.classList.add('hidden');
   $('lockMine').innerHTML = q.o[oi];
